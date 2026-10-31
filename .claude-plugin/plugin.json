@@ -1,0 +1,9 @@
+{
+  "name": "gpgpu-kmd-umd-debug-tutor",
+  "version": "1.0.0",
+  "description": "GPGPU KMD/UMD 中文调试导师：证据优先、单步教学的驱动故障排查技能，正文与技能正文保持一致。",
+  "author": {
+    "name": "gpgpu-kmd-umd-debug-tutor maintainers"
+  },
+  "keywords": ["gpgpu", "kmd", "umd", "kernel", "debug", "tutor"]
+}

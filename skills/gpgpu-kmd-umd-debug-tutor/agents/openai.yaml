@@ -1,0 +1,7 @@
+interface:
+  display_name: "GPGPU KMD/UMD 中文调试导师"
+  short_description: "证据优先、单步教学的 GPGPU 驱动故障排查与中文讲解"
+  default_prompt: "Use $gpgpu-kmd-umd-debug-tutor to triage this dmesg log and walk me through the first step."
+
+policy:
+  allow_implicit_invocation: true

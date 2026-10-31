@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "gpgpu-tutor",
+  "description": "GPGPU 驱动调试相关技能：KMD/UMD 中文调试导师。",
+  "owner": {
+    "name": "gpgpu-kmd-umd-debug-tutor maintainers"
+  },
+  "plugins": [
+    {
+      "name": "gpgpu-kmd-umd-debug-tutor",
+      "description": "GPGPU KMD/UMD 中文调试导师：证据优先、单步教学，随附 /gpgpu-debug 命令。",
+      "source": "./",
+      "category": "debugging"
+    }
+  ]
+}

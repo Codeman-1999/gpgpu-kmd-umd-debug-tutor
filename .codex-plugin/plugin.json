@@ -1,0 +1,22 @@
+{
+  "name": "gpgpu-kmd-umd-debug-tutor",
+  "version": "1.0.0",
+  "description": "GPGPU KMD/UMD 中文调试导师：证据优先、单步教学的驱动故障排查技能。",
+  "author": {
+    "name": "gpgpu-kmd-umd-debug-tutor maintainers"
+  },
+  "keywords": ["gpgpu", "kmd", "umd", "kernel", "debug", "tutor"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "GPGPU KMD/UMD 中文调试导师",
+    "shortDescription": "证据优先的 GPGPU 驱动故障排查与中文单步教学",
+    "longDescription": "分析 dmesg、build.log、测试日志、GPU hang、fence timeout、MMU fault、Kernel OOPS 与 UMD/KMD ioctl 问题；先建证据链，再定位源码，全程简体中文单步教学。",
+    "developerName": "gpgpu-kmd-umd-debug-tutor maintainers",
+    "category": "Debugging",
+    "capabilities": ["Read"],
+    "defaultPrompt": [
+      "帮我分析这份 dmesg，先定位最早出现的异常。",
+      "这个 GPU hang 是 fence timeout，从哪一步开始查？"
+    ]
+  }
+}
