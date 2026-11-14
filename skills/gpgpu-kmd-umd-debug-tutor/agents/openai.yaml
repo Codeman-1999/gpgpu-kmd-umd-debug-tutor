@@ -1,7 +1,7 @@
 interface:
   display_name: "GPGPU KMD/UMD 中文调试导师"
-  short_description: "证据优先、单步教学的 GPGPU 驱动故障排查与中文讲解"
-  default_prompt: "Use $gpgpu-kmd-umd-debug-tutor to triage this dmesg log and walk me through the first step."
+  short_description: "以跨层事件证据链定位 CUDA 测试失败、GPU hang 与 Oops，中文单步教学"
+  default_prompt: "使用 $gpgpu-kmd-umd-debug-tutor 分析这个自研 GPU CUDA case 的失败日志，先确定跨层证据链中需要验证的第一步。"
 
 policy:
   allow_implicit_invocation: true

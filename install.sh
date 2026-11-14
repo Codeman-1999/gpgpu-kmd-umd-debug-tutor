@@ -126,7 +126,10 @@ backup_if_exists() {
   [ -e "$path" ] || [ -L "$path" ] || return 0
   # 已经是我们装的（内容一致）就不折腾
   if [ -f "$path/SKILL.md" ] && cmp -s "$path/SKILL.md" "$SRC_SKILL_MD"; then
-    return 0
+    # 复制目录切换成软链接时仍须移开，否则 ln 会把链接放进旧目录。
+    if [ "$LINK_MODE" -eq 0 ] || [ -L "$path" ]; then
+      return 0
+    fi
   fi
   local bak="${path}.bak.$(date +%Y%m%d-%H%M%S)"
   warn "目标已存在，原文件备份到 $bak"
@@ -171,10 +174,11 @@ gen_opencode_agent() {
     {
       cat <<EOF
 ---
-description: GPGPU KMD/UMD 中文调试导师：证据优先、单步教学，全程简体中文。用于 dmesg、build.log、测试日志、GPU hang、fence timeout、MMU fault、Kernel OOPS 与 ioctl 问题排查。
+description: GPGPU KMD/UMD 中文调试导师：通过跨层事件证据链定位 CUDA case failed、GPU hang、MMU fault 与 Kernel Oops，支持自研 CUDA 兼容栈。
 mode: primary
 ---
 EOF
+      printf '参考资料基目录：`%s/skills/%s`。下文 references/ 相对路径均从此目录解析，按当前问题读取。\n\n' "$OPENCODE_DIR" "$SKILL_NAME"
       strip_frontmatter "$SRC_SKILL_MD"
     } > "$dest"
   else

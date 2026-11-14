@@ -1,10 +1,12 @@
 # GPGPU KMD/UMD 中文调试导师 · 多 Agent 安装包
 
-把原来那份单文件提示词 [`gpgpu-kmd-umd-debug-tutor.md`](./gpgpu-kmd-umd-debug-tutor.md)，做成**一套内容、五种装法**：一条命令装进 dst、dsh web、Claude Code、Codex、OpenCode，行为和写法都不变。
+面向 Linux 自研 GPU 的 CUDA 兼容栈，用跨层事件证据链定位 case failed、hang 和 Oops，保留中文单步教学。支持安装到 dst、dsh web、Claude Code、Codex 和 OpenCode。
 
-- 内容源只有一个：`skills/gpgpu-kmd-umd-debug-tutor/SKILL.md`
-- 原文正文（第 7–305 行）**一字未改**，只把 frontmatter 换成五家都认的写法
-- 各平台需要的额外文件（OpenCode agent、Claude 斜杠命令）在安装时从同一份正文派生，不会出现「改了 A 忘了 B」
+- 当前入口：[SKILL.md](skills/gpgpu-kmd-umd-debug-tutor/SKILL.md)，详细内容在同目录 `references/` 按需读取。
+- 跨层主线：API → UMD submit → KMD job/queue → GPU 完成或故障 → fence → 同步返回与校验。
+- 补充 ID 映射、时钟校准、丢事件判别、hang 重置前快照、Oops 留证和 bpftime 适配检查。
+- Serena、superpowers、debug-agent 均为可选；不要求安装，也不假设 NVIDIA 工具支持自研卡。
+- 旧单文件版仅用于溯源；安装器从当前 skill 目录复制正文、参考资料和展示信息。
 
 ---
 
@@ -115,7 +117,7 @@ cp -R skills/gpgpu-kmd-umd-debug-tutor ~/.config/opencode/skills/
 ./install.sh --only opencode     # 由它生成下面的 agent 文件
 ```
 
-技能部分和别家一样；agent 文件是 OpenCode 特有的，安装器会把 `SKILL.md` 的正文整段搬进去（只剥掉开头那段 frontmatter），换成：
+技能部分和别家一样，包含 `references/`；OpenCode agent 从 `SKILL.md` 派生，并写入已安装 skill 的参考资料基目录，避免相对链接指向错误位置。agent 的 frontmatter 为：
 
 ```yaml
 ---
@@ -151,33 +153,19 @@ mode: primary
 
 > 证据够了，直接给我完整报告。
 
-默认是单步教学；明确要报告时才按导师规则第九节的十段式模板输出（现象、时间线、调用路径、已验证源码位置、根因与置信度、已排除假设、最小修复、复现验证、知识点、独立复现方法）。
+默认单步教学；用户明确委托自主排查/修复时在授权范围内持续推进。请求报告时汇总现有证据与缺口，未证实根因不妨碍提供阶段性报告。
 
 ---
 
-## 5. 兼容性是怎么做的
+## 5. 内容组织与兼容性
 
-四个约束，缺一个就会在某个平台上翻车：
+`SKILL.md` 保留共用调查主线、模式选择、教学与操作边界，三个参考文件分别承载跨层事件规范、工具选择和故障分流。安装整个 skill 目录，不要只复制入口文件。
 
-1. **内容源唯一。** 平台专属文件在安装时派生，正文永远只有一份。
-2. **frontmatter 取交集。** 只保留 `name` + `description`——五家都强制要求这两个。原文件的 `whenToUse` 已并入 `description`，语义没丢；name 保持 kebab-case（五家的共同要求），长度 25 字符，description 247 字符，都在 1024 上限内。
-3. **正文原样。** 原文第 7–305 行整段搬入，包括所有 `---` 分隔线；安装器剥离 frontmatter 时只剥文件开头那一段，正文里的分隔线不会误删。
-4. **平台元数据各归各家。** Codex 的 `agents/openai.yaml`、Claude 的 `.claude-plugin/`、OpenCode 的 `agents/*.md` 互不干扰，谁不认识谁忽略。
-
-唯一新增的内容是正文末尾的 **附录 A：跨平台执行约定**。它只做两件事：把原文提到的工具（Serena、superpowers、debug-agent、DSH 内置工具）映射到各平台的等价能力并给出回退方案；提醒原文 §1.6 的工作区路径是作者环境示例。原有规则的优先级、措辞一条都没改。
-
----
+frontmatter 保留 `name` 和 `description`；自动发现保持启用。各平台不要求同名任务工具，也不依赖固定 MCP 接口。
 
 ## 6. 能力差异与替代
 
-原文假设环境里有 Serena、superpowers、debug-agent。换到 Claude Code / Codex / OpenCode 时这些不一定在，附录 A 已经写死回退路径，这里再列一遍方便查：
-
-| 原文能力 | 有就用 | 没有就退 |
-|---|---|---|
-| Serena 语义索引 | `s.lsp.find_symbol` / `find_referencing_symbols` | `rg`、`git grep`、`ctags`、`compile_commands.json` + clangd、`gcc -E` |
-| superpowers 调试纪律 | 加载 `systematic-debugging`、`verification-before-completion` | 手工执行同样的四阶段：根因调查 → 模式分析 → 假设验证 → 实施 |
-| debug-agent 插桩 | 起日志服务器、`#region debug log` 插桩、按行号判定 | `trace_printk`、`ftrace`、`kprobes`、`perf`、`trace-cmd` |
-| DSH 内置工具 | `bash` / `read` / `grep` / `glob` / `todo_write` | 当前平台的 shell、读文件、搜索、待办 |
+已有日志/源码检索即可开始。缺少语义索引时用 `rg`、`git grep` 和匹配的编译信息；需要运行时证据再检查可用的 bpftrace、ftrace、trace-cmd 等。bpftime 用户态 hook 和 GPU 后端分开验证，KMD 仍需 Linux 内核侧证据。
 
 想省事只装一份共享技能的话：
 
@@ -207,7 +195,7 @@ DSH 和 OpenCode 都扫这个目录；Claude Code 和 Codex 仍然需要各自�
 WSL / Git Bash 直接跑 `./install.sh`；纯 PowerShell 环境按第 3 节的手动命令复制到对应目录即可。
 
 **原文里的 `/root/code` 是什么？**
-作者环境的工作区示例。换机器时先 `ls`、`git -C <repo> status` 确认真实仓库边界，再把语义索引激活到实际出问题的仓库——附录 A 第 1 条写的就是这件事。
+历史版本的环境示例。新版从真实仓库和构建产物发现路径，不依赖该目录。
 
 **能发布出去给别人装吗？**
 仓库布局同时兼容几种常见分发方式：`skills/<name>/SKILL.md` 能被 `npx skills add <repo>@gpgpu-kmd-umd-debug-tutor` 识别；`.claude-plugin/` 让它成为可 `marketplace add` 的 Claude Code 插件；`.codex-plugin/` 是 Codex 插件清单。发布前记得把两个 manifest 里的 `author` 换成你自己。
@@ -220,10 +208,14 @@ WSL / Git Bash 直接跑 `./install.sh`；纯 PowerShell 环境按第 3 节的�
 .
 ├── README.md                          # 本文档
 ├── install.sh                         # 一键安装 / 状态 / 卸载
-├── gpgpu-kmd-umd-debug-tutor.md       # 原始单文件版（未改动，留作溯源）
+├── gpgpu-kmd-umd-debug-tutor.md       # 历史单文件版（留作溯源）
 ├── skills/
 │   └── gpgpu-kmd-umd-debug-tutor/
-│       ├── SKILL.md                   # 唯一内容源：原文正文 + 附录 A
+│       ├── SKILL.md                   # 当前入口：模式选择与调查主线
+│       ├── references/
+│       │   ├── cross-layer-tracing.md # 事件、ID、时间域与对照
+│       │   ├── tools.md               # 工具与 bpftime 适配边界
+│       │   └── failure-playbooks.md   # failed / hang / Oops 等取证
 │       └── agents/
 │           └── openai.yaml            # Codex 技能列表展示信息
 ├── commands/
@@ -237,17 +229,10 @@ WSL / Git Bash 直接跑 `./install.sh`；纯 PowerShell 环境按第 3 节的�
 
 ---
 
-## 9. 验证记录
+## 9. 验证方法
 
-在本机沙箱（`--prefix`）实际跑过，不是纸面声明：
+技能格式校验使用 skill-creator 的 `quick_validate.py`。安装验证使用 `--prefix /tmp/<临时目录>`，检查各平台的正文和参考文件、OpenCode 参考资料基目录，以及重复安装和软链接安装；不修改真实用户配置。
 
-- 四个平台落点全部生成，`--status` 能逐条列出
-- `SKILL.md` 正文与原文件逐字对比：一致（9724 字符）
-- 正文里的 3 处 `---` 分隔线在派生出的 OpenCode agent 里全部保留
-- frontmatter：`name` 符合 `[a-z0-9]+(-[a-z0-9]+)*`，`description` 247 字符
-- `plugin.json` / `marketplace.json` / `openai.yaml` / 命令 frontmatter 全部解析通过
-- 幂等重装、`--only` 增量清单合并、`--link`、`--uninstall` 均验证
+本次优化已通过：技能格式校验、本地参考链接与 UI YAML 检查、四个平台（五个使用入口）的临时安装、OpenCode 正文与参考路径、重复安装、复制/软链接双向切换及安装清单合并。`install.sh` 通过 shell 语法检查，改动通过 `git diff --check`。
 
----
-
-*原文件、原始规则与教学口径均来自 `gpgpu-kmd-umd-debug-tutor.md`；本安装包只负责搬运与适配。*
+这类检查验证技能结构和分发，不代表已在真实 GPU 上验证探针或驱动修复。
